@@ -146,7 +146,6 @@ weights/
     └── fold_5_MolBCAT.pt
 
 Available Checkpoints
-
 ESOL: Five fold-level MolBCAT checkpoints.
 Lipophilicity: Five fold-level MolBCAT checkpoints.
 Pretrained encoder: pretrained_encoder_epoch10.pt
