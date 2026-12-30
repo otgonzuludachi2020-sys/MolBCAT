@@ -4,7 +4,7 @@ Official implementation of the paper:
 
 > **MolBCAT: Self-supervised GRU pretraining with bidirectional cross-modal attention for molecular property prediction**
 
-**Otgonzul Zorigt, Soualihou Ngnamsie Njimbouom, Candra Zonyfar, Jeong-Dong Kim**
+**Otgonzul Zorigt, Soualihou Ngnamsie Njimbouom, Candra Zonyfar, Incheol Park,   Jeong-Dong Kim**
 
 ---
 
@@ -70,8 +70,33 @@ molbcat/
 ├── checkpoints/                    # Saved experiment checkpoints
 ├── results/                        # Experimental results
 ├── weights/                        # Pretrained/fine-tuned model weights
-├── requirements.txt
-└── README.md
+│
+├── experiments/
+│   └── esol_scaffold_overlap/
+│       ├── configs/
+│       │   ├── pretrain_filtered.yaml    # Filtered GRU pretraining configuration
+│       │   │
+│       │   └── regression_filtered.yaml  # ESOL downstream evaluation configuration
+│       │
+│       │
+│       ├── data/                    # ZINC250K dataset filtered by ESOL scaffolds
+│       │   └── zinc250k_esol_filtered.csv
+│       │
+│       │
+│       ├── scripts/
+│       │   ├── pretrain_filtered.py           # GRU pretraining on filtered ZINC
+│       │   └── train_esol_filtered.py         # ESOL scaffold-CV evaluation
+│       │
+│       ├── weights/
+│       │   ├── filtered_encoder_epoch10.pt    # Filtered pretrained GRU encoder
+│       │   │
+│       │   └── filtered_vocab.json            # Filtered pretraining vocabulary
+│       │
+│       │
+│       └── README.md                          # Experiment-specific documentation
+│
+├── requirements.txt                  # Python dependencies
+└── README.md                         # Main project documentation
 ```
 
 ---
@@ -129,7 +154,7 @@ Vocabulary: vocab.json
 
 Download pretrained weights:
 
-**Google Drive:**  
+**Google Drive:**
 https://drive.google.com/drive/u/0/folders/1WtWhfcbG1HVKLm0ZiR6H8VHdiGX7alp8
 
 > **ChemBERTa:** The publicly available
@@ -489,6 +514,47 @@ Random seeds are controlled through the utility functions in
 `src/utils.py`.
 
 ---
+
+# Additional Experiment: ESOL Scaffold-Overlap-Free Pretraining
+
+An additional experiment was conducted to investigate the effect of pretraining data overlap on ESOL molecular property prediction.
+
+Molecules sharing Bemis–Murcko scaffolds with the ESOL dataset were removed from the ZINC250K pretraining dataset before GRU pretraining.
+
+The original MolBCAT architecture and downstream evaluation implementation were retained. Only the GRU pretraining dataset was changed.
+
+The experiment evaluates three models:
+
+- GRU_Frozen
+- GRU_Finetune
+- MolBCAT
+
+The downstream evaluation follows the five-fold scaffold-based cross-validation protocol with fold-specific hyperparameter selection and scaffold-disjoint inner validation.
+
+### Experiment Files
+
+The experiment-specific configurations, filtered dataset, scripts, and pretrained weights are organized under:
+
+`experiments/esol_scaffold_overlap/`
+
+### Running the Experiment
+
+**1. Filtered GRU pretraining**
+
+```bash
+python experiments/esol_scaffold_overlap/scripts/pretrain_filtered.py \
+    --config experiments/esol_scaffold_overlap/configs/pretrain_filtered.yaml
+```
+
+**2. ESOL downstream evaluation**
+
+```bash
+python experiments/esol_scaffold_overlap/scripts/train_esol_filtered.py \
+    --config experiments/esol_scaffold_overlap/configs/regression_filtered.yaml
+```
+
+For detailed instructions, see [`experiments/esol_scaffold_overlap/README.md`](experiments/esol_scaffold_overlap/README.md).
+
 
 # Checkpoints and Resume
 

@@ -1,0 +1,50 @@
+# ESOL scaffold-overlap experiment: filtered-ZINC pretrained encoder
+
+data:
+  datasets:
+    - name: ESOL
+      hf: scikit-fingerprints/MoleculeNet_ESOL
+      col: label
+
+split:
+  n_folds: 5
+  inner_val_ratio: 0.10
+  split_type: scaffold
+  inner_split_type: scaffold
+  random_seed: 42
+
+model:
+  emb_dim: 256
+  hidden_dim: 512
+  gin_hidden_dim: 128
+  node_feat_dim: 9
+  max_len: 120
+  nhead: 4
+
+training:
+  batch_size: 32
+  early_stop: 8
+  epochs: 30
+  molbcat_epochs: 30
+
+grids:
+  gru_frozen:
+    - lr: 1.0e-3
+    - lr: 5.0e-4
+  gru_finetune:
+    - lr: 1.0e-4
+    - lr: 5.0e-5
+  molbcat:
+    - lr_encoder: 1.0e-5
+      lr_head: 1.0e-3
+    - lr_encoder: 1.0e-5
+      lr_head: 5.0e-4
+    - lr_encoder: 5.0e-6
+      lr_head: 1.0e-3
+
+weights:
+  pretrained_encoder: experiments/esol_scaffold_overlap/weights/filtered_encoder_epoch10.pt
+  vocab: experiments/esol_scaffold_overlap/weights/filtered_vocab.json
+
+output:
+  save_dir: experiments/esol_scaffold_overlap/results

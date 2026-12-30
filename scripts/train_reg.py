@@ -1323,39 +1323,70 @@ def apply_regression_holm_correction(all_summaries, output_dir):
         "p_MolBCAT_vs_ChemBERTa_MAE",
         "p_MolBCAT_vs_ChemBERTa_R2",
     ]
-    refs, raw_p_values = [], []
 
+    refs, raw_p_values = [], []
     target_datasets = {"ESOL", "Lipophilicity"}
+
     for summary in all_summaries:
         if summary.get("Dataset") not in target_datasets:
             continue
+
         for p_col in p_columns:
             p_value = summary.get(p_col, np.nan)
+
             if p_value is not None and np.isfinite(p_value):
                 refs.append((summary, p_col))
                 raw_p_values.append(float(p_value))
 
-    if len(raw_p_values) != 6:
-        raise RuntimeError(
-            "Expected six valid regression p-values for the prespecified "
-            "Holm family (ESOL/Lipophilicity × RMSE/MAE/R2), but found "
-            f"{len(raw_p_values)}. Check completed folds and saved results."
+    dataset_names = {
+        s.get("Dataset")
+        for s in all_summaries
+        if s.get("Dataset") in target_datasets
+    }
+
+    if len(raw_p_values) == 6 and dataset_names == target_datasets:
+        adjusted_values = holm_adjust(raw_p_values)
+
+        for (summary, p_col), adjusted_p in zip(refs, adjusted_values):
+            metric = p_col.replace(
+                "p_MolBCAT_vs_ChemBERTa_", ""
+            )
+            summary[
+                f"p_holm_MolBCAT_vs_ChemBERTa_{metric}"
+            ] = float(adjusted_p)
+
+        print("Joint Holm correction applied across six comparisons.")
+
+    elif len(raw_p_values) == 3 and len(dataset_names) == 1:
+        print(
+            "Single-dataset analysis detected. "
+            "Raw p-values and effect sizes are retained; "
+            "joint Holm correction was not applied."
         )
 
-    adjusted_values = holm_adjust(raw_p_values)
-    for (summary, p_col), adjusted_p in zip(refs, adjusted_values):
-        metric = p_col.replace("p_MolBCAT_vs_ChemBERTa_", "")
-        summary[f"p_holm_MolBCAT_vs_ChemBERTa_{metric}"] = float(adjusted_p)
+    else:
+        raise RuntimeError(
+            f"Unexpected number of regression p-values: "
+            f"{len(raw_p_values)}. Expected 3 for one dataset "
+            "or 6 for ESOL and Lipophilicity."
+        )
 
-    # Update each dataset's archived JSON summary with adjusted p-values.
     for summary in all_summaries:
         dataset_name = summary.get("Dataset")
+
         if dataset_name:
-            result_dir = os.path.join(output_dir, "five_fold", dataset_name)
+            result_dir = os.path.join(
+                output_dir, "five_fold", dataset_name
+            )
             os.makedirs(result_dir, exist_ok=True)
-            save_json(os.path.join(result_dir, "summary.json"), summary)
+
+            save_json(
+                os.path.join(result_dir, "summary.json"),
+                summary
+            )
 
     return all_summaries
+
 
 
 def main(args=None):

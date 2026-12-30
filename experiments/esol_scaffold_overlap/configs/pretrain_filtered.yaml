@@ -1,0 +1,25 @@
+
+# Filtered ZINC pretraining configuration
+
+data:
+  csv_path: data/zinc_esol_filtered/zinc250k_esol_filtered.csv
+  smiles_column: smiles
+  num_samples: 226412
+
+model:
+  emb_dim: 256
+  hidden_dim: 512
+
+training:
+  epochs: 10
+  batch_size: 128
+  max_len: 120
+  mask_prob: 0.15
+  learning_rate: 3.0e-4
+  seed: 42
+
+output:
+  save_dir: experiments/esol_scaffold_overlap/weights
+  vocab_file: filtered_vocab.json
+  encoder_file: filtered_encoder_epoch{epoch}.pt
+  checkpoint_file: filtered_checkpoint_latest.pt
