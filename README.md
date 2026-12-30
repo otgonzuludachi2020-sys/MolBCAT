@@ -127,8 +127,9 @@ pip install -r requirements.txt
 
 Download the pretrained weights and place them in the `weights/` directory.
 
-Directory Structure
+### Directory Structure
 
+```text
 weights/
 ├── vocab.json
 ├── pretrained_encoder_epoch10.pt
@@ -144,24 +145,22 @@ weights/
     ├── fold_3_MolBCAT.pt
     ├── fold_4_MolBCAT.pt
     └── fold_5_MolBCAT.pt
+```
 
-Available Checkpoints
-ESOL: Five fold-level MolBCAT checkpoints.
-Lipophilicity: Five fold-level MolBCAT checkpoints.
-Pretrained encoder: pretrained_encoder_epoch10.pt
-Vocabulary: vocab.json
+### Available Checkpoints
 
-Download pretrained weights:
+- **ESOL:** Five fold-level MolBCAT checkpoints.
+- **Lipophilicity:** Five fold-level MolBCAT checkpoints.
+- **Pretrained encoder:** `pretrained_encoder_epoch10.pt`
+- **Vocabulary:** `vocab.json`
+
+### Download Pretrained Weights
 
 **Google Drive:**
+
 https://drive.google.com/drive/u/0/folders/1WtWhfcbG1HVKLm0ZiR6H8VHdiGX7alp8
 
-> **ChemBERTa:** The publicly available
-> `DeepChem/ChemBERTa-77M-MTR` pretrained model is loaded automatically
-> from Hugging Face. Fine-tuned ChemBERTa checkpoints used in the
-> experiments can also be provided in the `weights/` directory.
-
----
+> **ChemBERTa:** The publicly available `DeepChem/ChemBERTa-77M-MTR` pretrained model is loaded automatically from Hugging Face. Fine-tuned ChemBERTa checkpoints used in the experiments can also be provided in the `weights/` directory.
 
 # Usage
 
